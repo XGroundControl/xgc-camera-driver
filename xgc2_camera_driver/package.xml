@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>xgc2_camera_driver</name>
+  <version>0.1.0</version>
+  <description>ROS1 adapter for the ROS-independent XGC2 camera library.</description>
+  <maintainer email="apt@xgroundcontrol.com">XGroundControl Maintainers</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>camera_info_manager</build_depend>
+  <build_depend>cv_bridge</build_depend>
+  <build_depend>diagnostic_msgs</build_depend>
+  <build_depend>diagnostic_updater</build_depend>
+  <build_depend condition="$ROS_DISTRO == 'noetic'">foxglove_msgs</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend condition="$ROS_DISTRO == 'noetic'">libavcodec-dev</build_depend>
+  <build_depend condition="$ROS_DISTRO == 'noetic'">libavutil-dev</build_depend>
+  <build_depend condition="$ROS_DISTRO == 'noetic'">libswscale-dev</build_depend>
+  <build_depend>roscpp</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>tf2_ros</build_depend>
+  <build_depend>yaml-cpp</build_depend>
+  <build_depend>xgc_camera_msgs</build_depend>
+  <exec_depend>camera_info_manager</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>diagnostic_updater</exec_depend>
+  <exec_depend condition="$ROS_DISTRO == 'noetic'">foxglove_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>roslaunch</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>rosbag</exec_depend>
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rostopic</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>yaml-cpp</exec_depend>
+  <exec_depend>xgc_camera_msgs</exec_depend>
+
+  <test_depend>rostest</test_depend>
+  <test_depend>rospy</test_depend>
+  <test_depend>python3-nose</test_depend>
+
+  <export />
+</package>

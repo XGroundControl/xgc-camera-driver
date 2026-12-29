@@ -1,0 +1,75 @@
+<launch>
+  <arg name="camera_ns" default="usb_cam" />
+  <arg name="node_name" default="driver" />
+  <arg name="config_file" default="$(find xgc2_camera_driver)/config/usb_cam.yaml" />
+  <arg name="source_kind" default="v4l2" />
+  <arg name="video_device" default="/dev/v4l/by-id/usb-LRCP_imx415_LRCP_imx415_01.00.00-video-index0" />
+  <arg name="width" default="3840" />
+  <arg name="height" default="2160" />
+  <arg name="framerate" default="30.0" />
+  <arg name="pixel_format" default="mjpeg" />
+  <arg name="capture_mode" default="auto" />
+  <arg name="output_encoding" default="bgr8" />
+  <arg name="camera_name" default="usb_cam" />
+  <arg name="stream_id" default="$(arg camera_name)" />
+  <arg name="frame_id" default="usb_cam_optical_frame" />
+  <arg name="camera_info_file" default="" />
+  <arg name="buffer_count" default="4" />
+  <arg name="encoded_queue_capacity" default="8" />
+  <arg name="publish_encoded" default="true" />
+  <arg name="raw_publish_mode" default="on_demand" />
+  <arg name="unknown_timestamp_clock" default="assume_monotonic" />
+  <arg name="capture_timeout_ms" default="2000" />
+  <arg name="synthetic_seed" default="1" />
+  <arg name="still_image" default="" />
+  <arg name="still_intrinsic_file" default="" />
+  <arg name="still_extrinsic_file" default="" />
+  <!-- H.264 media outputs (Ubuntu 20.04 and newer): the camera-source service for
+       media-edge and the ROS preview. An empty control_socket serves no
+       media-edge; the preview still follows its topic subscribers. -->
+  <arg name="control_socket" default="" />
+  <arg name="source_id" default="$(arg camera_name)" />
+  <arg name="rtp_port" default="5004" />
+  <arg name="h264_encoder" default="h264_nvenc" />
+  <arg name="still_fps" default="1.0" />
+  <arg name="preview_enabled" default="true" />
+  <arg name="respawn" default="false" />
+
+  <group ns="$(arg camera_ns)">
+    <node pkg="xgc2_camera_driver"
+          type="xgc2_camera_driver_node"
+          name="$(arg node_name)"
+          output="screen"
+          respawn="$(arg respawn)">
+      <rosparam command="load" file="$(arg config_file)" />
+      <param name="source_kind" value="$(arg source_kind)" />
+      <param name="video_device" value="$(arg video_device)" />
+      <param name="width" value="$(arg width)" />
+      <param name="height" value="$(arg height)" />
+      <param name="framerate" value="$(arg framerate)" />
+      <param name="pixel_format" value="$(arg pixel_format)" />
+      <param name="capture_mode" value="$(arg capture_mode)" />
+      <param name="output_encoding" value="$(arg output_encoding)" />
+      <param name="camera_name" value="$(arg camera_name)" />
+      <param name="stream_id" value="$(arg stream_id)" />
+      <param name="frame_id" value="$(arg frame_id)" />
+      <param name="camera_info_file" value="$(arg camera_info_file)" />
+      <param name="buffer_count" value="$(arg buffer_count)" />
+      <param name="encoded_queue_capacity" value="$(arg encoded_queue_capacity)" />
+      <param name="publish_encoded" value="$(arg publish_encoded)" />
+      <param name="raw_publish_mode" value="$(arg raw_publish_mode)" />
+      <param name="unknown_timestamp_clock" value="$(arg unknown_timestamp_clock)" />
+      <param name="capture_timeout_ms" value="$(arg capture_timeout_ms)" />
+      <param name="synthetic_seed" value="$(arg synthetic_seed)" />
+      <param name="still_image" value="$(arg still_image)" />
+      <param name="still_intrinsic_file" value="$(arg still_intrinsic_file)" />
+      <param name="still_extrinsic_file" value="$(arg still_extrinsic_file)" />
+      <param name="control_socket" value="$(arg control_socket)" />
+      <param name="source_id" value="$(arg source_id)" />
+      <param name="rtp_port" value="$(arg rtp_port)" />
+      <param name="h264_encoder" value="$(arg h264_encoder)" />
+      <param name="still_fps" value="$(arg still_fps)" />
+      <param name="preview_enabled" value="$(arg preview_enabled)" />
+    </node>
+  </group>
+</launch>

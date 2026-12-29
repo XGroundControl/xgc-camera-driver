@@ -1,0 +1,120 @@
+{
+  "schema": "xgc.interfaces.v1",
+  "owner": "xgc-camera-ros1",
+  "provides": [
+    {
+      "id": "ros1.camera-launch.melodic",
+      "major": 1,
+      "definition": "xgc2_camera_driver/launch/camera.launch",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "artifact": "ros-melodic-xgc-camera-driver"
+    },
+    {
+      "id": "ros1.camera-launch.noetic",
+      "major": 1,
+      "definition": "xgc2_camera_driver/launch/camera.launch",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "artifact": "ros-noetic-xgc-camera-driver"
+    }
+  ],
+  "consumes": [
+    {
+      "id": "camera.native-headers",
+      "major": 1,
+      "owner": "xgc-camera-core",
+      "minimum": "libxgc-camera-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "xgc2_camera_driver/src/capture_source.hpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "libxgc-camera-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "camera.native-runtime",
+      "major": 1,
+      "owner": "xgc-camera-core",
+      "minimum": "libxgc-camera1",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "xgc2_camera_driver/src/capture_source.hpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh"
+    },
+    {
+      "id": "xrpc.http-headers",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc-dev",
+      "phases": [
+        "build"
+      ],
+      "surface": "headers",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "xgc2_camera_driver/src/source_control_service.hpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "libxgc-xrpc-dev",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "xrpc.http-shared",
+      "major": 2,
+      "owner": "xgc-xrpc",
+      "minimum": "libxgc-xrpc3",
+      "phases": [
+        "runtime"
+      ],
+      "surface": "abi",
+      "install": "required",
+      "release": "verify",
+      "callsite": "xgc2_camera_driver/src/source_control_service.hpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh"
+    },
+    {
+      "id": "ros1.camera.melodic",
+      "major": 1,
+      "owner": "xgc-ros-msgs",
+      "minimum": "ros-melodic-xgc-camera-msgs",
+      "phases": [
+        "build",
+        "schema"
+      ],
+      "surface": "schema",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "xgc2_camera_driver/src/camera_driver_node.cpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-melodic-xgc-camera-msgs",
+      "ci_input": true,
+      "requires": true
+    },
+    {
+      "id": "ros1.camera.noetic",
+      "major": 1,
+      "owner": "xgc-ros-msgs",
+      "minimum": "ros-noetic-xgc-camera-msgs",
+      "phases": [
+        "build",
+        "schema"
+      ],
+      "surface": "schema",
+      "install": "none",
+      "release": "rebuild",
+      "callsite": "xgc2_camera_driver/src/camera_driver_node.cpp",
+      "test": ".xgc2/scripts/check_installed_packages.sh",
+      "producer_output": "ros-noetic-xgc-camera-msgs",
+      "ci_input": true,
+      "requires": true
+    }
+  ]
+}
