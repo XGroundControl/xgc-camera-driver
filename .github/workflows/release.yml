@@ -1,0 +1,111 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        description: Expected .xgc2/product.yml version
+        required: true
+        type: string
+      expected_source_sha:
+        description: Expected source commit SHA
+        required: true
+        type: string
+      prepare_action:
+        description: Release-train action
+        required: false
+        default: release
+        type: choice
+        options: [release, compatibility-verify]
+      apt_overlay_url:
+        description: Optional canonical public APT base URL
+        required: false
+        default: ""
+        type: string
+      dependency_set_digest:
+        description: SHA256 of the resolved dependency set
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+  EXPECTED_VERSION: ${{ inputs.expected_version }}
+  XGC2_APT_OVERLAY_URL: ${{ inputs.apt_overlay_url }}
+  XGC2_DEPENDENCY_SET_DIGEST: ${{ inputs.dependency_set_digest }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.contract.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: contract
+        name: Validate release inputs and product contract
+        env:
+          PREPARE_ACTION: ${{ inputs.prepare_action }}
+          DEPENDENCY_SET_DIGEST: ${{ inputs.dependency_set_digest }}
+        run: |
+          set -euo pipefail
+          case "$PREPARE_ACTION" in release|compatibility-verify) ;; *) exit 1 ;; esac
+          if [[ -n "$DEPENDENCY_SET_DIGEST" && ! "$DEPENDENCY_SET_DIGEST" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "invalid dependency_set_digest" >&2; exit 1
+          fi
+          version="$(sed -nE 's/^version:[[:space:]]*([^[:space:]#]+).*/\1/p' .xgc2/product.yml | head -n1)"
+          test "$version" = "$EXPECTED_VERSION"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          .xgc2/scripts/check_package_compliance.sh
+  build:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {architecture: amd64, runner: ubuntu-latest, distribution: bionic, image: ghcr.io/xgc-team/xgc2-images/xgc2-build-bionic-full-melodic:1.0.0@sha256:79185efca0b885c603504633d1756b600ceb6f9daf2cdb685b0d22ba17a9ee12}
+          - {architecture: arm64, runner: ubuntu-24.04-arm, distribution: bionic, image: ghcr.io/xgc-team/xgc2-images/xgc2-build-bionic-full-melodic:1.0.0@sha256:79185efca0b885c603504633d1756b600ceb6f9daf2cdb685b0d22ba17a9ee12}
+          - {architecture: amd64, runner: ubuntu-latest, distribution: focal, image: ghcr.io/xgc-team/xgc2-images/xgc2-build-focal-full-noetic:1.0.8@sha256:fce2d76fddf4f6439bf0a188249b731650febdc163befc360bed186b269d252a}
+          - {architecture: arm64, runner: ubuntu-24.04-arm, distribution: focal, image: ghcr.io/xgc-team/xgc2-images/xgc2-build-focal-full-noetic:1.0.8@sha256:fce2d76fddf4f6439bf0a188249b731650febdc163befc360bed186b269d252a}
+    runs-on: ${{ matrix.runner }}
+    env:
+      PACKAGE_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare host CI directories
+        run: install -d "$GITHUB_WORKSPACE/.ci/build-manifests"
+      - name: Build, test, and install-check camera driver release package
+        run: |
+          .xgc2/scripts/build_debs_in_docker.sh \
+            --image "${{ matrix.image }}" \
+            --work-dir "$RUNNER_TEMP/xgc2-camera-ros1-${{ matrix.distribution }}-${{ matrix.architecture }}" \
+            --output-dir "$GITHUB_WORKSPACE/debs"
+      - name: Create release-train manifest
+        run: |
+          python3 .xgc2/scripts/xgc2_artifact_manifest.py build \
+            --deb-dir debs --output-dir .ci/build-manifests \
+            --product xgc-camera-ros1 --product-version "$EXPECTED_VERSION" \
+            --distribution "${{ matrix.distribution }}" --architecture "${{ matrix.architecture }}" \
+            --source-sha "$EXPECTED_SOURCE_SHA" --ci-run-id "$GITHUB_RUN_ID" \
+            --ci-workflow "$GITHUB_WORKFLOW" --ci-workflow-ref "$GITHUB_WORKFLOW_REF"
+      - name: Upload release artifacts
+        if: ${{ inputs.prepare_action == 'release' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: xgc2-camera-ros1-release-debs-${{ matrix.distribution }}-${{ matrix.architecture }}
+          path: |
+            debs/*.deb
+            .ci/build-manifests/*.json
+          include-hidden-files: true
+          retention-days: 14
